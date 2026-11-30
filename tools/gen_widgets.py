@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""يولّد تخطيطات الويدجتات السبع وملفات تعريفها وثوابت المعرّفات."""
+"""يولّد تخطيطات الويدجتات الثماني وملفات تعريفها وثوابت المعرّفات."""
 import os, sys
 
 RES = sys.argv[1]
@@ -185,6 +185,15 @@ layouts['widget_week'] = root('widget_bg_night', 12,
     + head + wrows,
     gravity='top')
 
+# 8) شاشة القفل — زجاجي خفيف، الصلاة القادمة وعدّها كبيرًا في الوسط
+layouts['widget_lock'] = root('widget_bg_glass', 12,
+    tv('nextLabel', 13, B, '@color/gold', 'العصر 3:12 م', 'android:layout_gravity="center_horizontal" ')
+    + chrono('nextChrono', 34, X, extra='android:layout_gravity="center_horizontal" android:text="1:22:10" android:layout_marginTop="2dp" ')
+    + progress(8, 4)
+    + stat_row('curLabel', 'curChrono', 11, 12, 'يخرج الظهر', '58:20', top=6)
+    + stat_row('iqLabel', 'iqChrono', 11, 12, 'إقامة العصر', '+20 د', top=3),
+    gravity='center')
+
 for name, xml in layouts.items():
     with open(os.path.join(RES, 'layout', name + '.xml'), 'w') as f:
         f.write(xml)
@@ -193,16 +202,19 @@ for name, xml in layouts.items():
 infos = {
     'widget_small': (2, 2, 110, 110), 'widget_ring': (2, 2, 110, 110), 'widget_strip': (4, 1, 250, 50),
     'widget_medium': (4, 2, 250, 120), 'widget_large': (4, 4, 250, 300), 'widget_today': (2, 3, 140, 200),
-    'widget_week': (4, 3, 250, 230),
+    'widget_week': (4, 3, 250, 230), 'widget_lock': (2, 2, 110, 110),
 }
+# ما يصلح لشاشة القفل (حيث يدعمها الجهاز، مثل أندرويد 16 في الأجهزة اللوحية)
+KEYGUARD = {'widget_lock', 'widget_small', 'widget_ring'}
 for name, (cw, ch, mw, mh) in infos.items():
+    cat = 'home_screen|keyguard' if name in KEYGUARD else 'home_screen'
     with open(os.path.join(RES, 'xml', name + '_info.xml'), 'w') as f:
         f.write(f'''<?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider {NS}
     android:minWidth="{mw}dp" android:minHeight="{mh}dp"
     android:minResizeWidth="{max(40, mw - 40)}dp" android:minResizeHeight="{max(40, mh - 40)}dp"
     android:targetCellWidth="{cw}" android:targetCellHeight="{ch}"
-    android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"
+    android:resizeMode="horizontal|vertical" android:widgetCategory="{cat}"
     android:initialLayout="@layout/{name}" android:previewLayout="@layout/{name}"
     android:updatePeriodMillis="1800000" android:description="@string/{name}" />
 ''')

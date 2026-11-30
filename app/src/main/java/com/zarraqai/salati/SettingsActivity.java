@@ -143,6 +143,30 @@ public class SettingsActivity extends Activity {
         wLp.topMargin = dp(10);
         warnCard.addView(etWarn, wLp);
 
+        // ---------- شاشة القفل ----------
+        LinearLayout lockCard = card();
+        root.addView(lockCard, cardLp());
+        lockCard.addView(title("شاشة القفل", text));
+        lockCard.addView(label("إشعار صامت دائم يُظهر على شاشة القفل الصلاة القادمة وعدًّا تنازليًا لأذانها أو لإقامة الحاضرة، "
+                + "ووقت خروج الصلاة القائمة مع زر «صلّيت». وفي أندرويد 16 يظهر بارزًا تحديثًا حيًّا.\n"
+                + "وإن كان جهازك يدعم ويدجتات شاشة القفل فأضف ويدجت «صلاتي • شاشة القفل» من هناك.", muted));
+        Switch swLock = new Switch(this);
+        swLock.setText("إظهار الصلاة القادمة على شاشة القفل");
+        swLock.setTextColor(text);
+        swLock.setTextSize(15);
+        swLock.setPadding(0, dp(10), 0, dp(4));
+        swLock.setChecked(Prefs.lockNotif(this));
+        tintSwitch(swLock);
+        swLock.setOnCheckedChangeListener((x, c) -> {
+            Prefs.setLockNotif(this, c);
+            if (c && Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+            }
+            WidgetUpdater.updateAll(this);
+        });
+        lockCard.addView(swLock);
+
         // ---------- التنبيهات ----------
         LinearLayout alCard = card();
         root.addView(alCard, cardLp());
@@ -508,6 +532,7 @@ public class SettingsActivity extends Activity {
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
         if (code == REQ_NOTIF) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) WidgetUpdater.updateAll(this);
             if (res.length == 0 || res[0] != PackageManager.PERMISSION_GRANTED)
                 Toast.makeText(this, "بدون إذن الإشعارات لن يظهر تنبيه الأذان", Toast.LENGTH_LONG).show();
             return;
