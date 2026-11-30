@@ -25,16 +25,16 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** يبني الويدجتات السبع ويجدول التحديث القادم. */
+/** يبني الويدجتات الثماني وإشعار شاشة القفل، ويجدول التحديث القادم. */
 public final class WidgetUpdater {
 
     public static final String ACTION_UPDATE = "com.zarraqai.salati.UPDATE";
 
-    static final int SMALL = 0, RING = 1, STRIP = 2, MEDIUM = 3, LARGE = 4, TODAY = 5, WEEK = 6;
+    static final int SMALL = 0, RING = 1, STRIP = 2, MEDIUM = 3, LARGE = 4, TODAY = 5, WEEK = 6, LOCK = 7;
     private static final Class<?>[] CLASSES = {SmallWidget.class, RingWidget.class, StripWidget.class,
-            MediumWidget.class, LargeWidget.class, TodayWidget.class, WeekWidget.class};
+            MediumWidget.class, LargeWidget.class, TodayWidget.class, WeekWidget.class, LockWidget.class};
     private static final int[] LAYOUTS = {R.layout.widget_small, R.layout.widget_ring, R.layout.widget_strip,
-            R.layout.widget_medium, R.layout.widget_large, R.layout.widget_today, R.layout.widget_week};
+            R.layout.widget_medium, R.layout.widget_large, R.layout.widget_today, R.layout.widget_week, R.layout.widget_lock};
 
     private static final DateTimeFormatter SHORT = DateTimeFormatter.ofPattern("h:mm", new Locale("ar"));
     private static final String[] SIX = {"الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"};
@@ -57,7 +57,12 @@ public final class WidgetUpdater {
             }
             total += ids.length;
         }
-        if (total > 0) scheduleNext(c, s);
+        try {
+            LockNotifier.update(c, s);
+        } catch (Exception ignored) {
+            // لا يوقف خطأ الإشعار تحديث الويدجتات
+        }
+        if (total > 0 || Prefs.lockNotif(c)) scheduleNext(c, s);
         else cancel(c);
     }
 
@@ -80,6 +85,12 @@ public final class WidgetUpdater {
         long nowEl = SystemClock.elapsedRealtime();
 
         switch (kind) {
+            case LOCK:
+                v.setTextViewText(R.id.nextLabel, s.next.name + " " + s.next.adhan.format(MainActivity.TIME));
+                countdown(v, R.id.nextChrono, s.next.adhan, nowMs, nowEl);
+                current(v, s, p, nowMs, nowEl, "يخرج " + nameOr(s));
+                iqama(v, s, p, nowMs, nowEl, true);
+                break;
             case SMALL:
                 next(v, s, nowMs, nowEl, "أذان " + s.next.name + " بعد");
                 current(v, s, p, nowMs, nowEl, "يخرج " + nameOr(s));

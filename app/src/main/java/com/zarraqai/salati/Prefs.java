@@ -137,6 +137,10 @@ public final class Prefs {
     public static long lastFired(Context c) { return sp(c).getLong("last_fired", 0); }
     public static void setLastFired(Context c, long t) { sp(c).edit().putLong("last_fired", t).apply(); }
 
+    // ---------- شاشة القفل ----------
+    public static boolean lockNotif(Context c) { return sp(c).getBoolean("lock_notif", false); }
+    public static void setLockNotif(Context c, boolean v) { sp(c).edit().putBoolean("lock_notif", v).apply(); }
+
     public static int warnMinutes(Context c) { return sp(c).getInt("warn", 30); }
 
     public static void setIqama(Context c, int slot, int v) { sp(c).edit().putInt(IQAMA_KEYS[slot], v).apply(); }

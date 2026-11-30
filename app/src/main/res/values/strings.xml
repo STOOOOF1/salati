@@ -9,4 +9,5 @@
     <string name="widget_large">صلاتي • الشامل</string>
     <string name="widget_today">صلاتي • مواقيت اليوم</string>
     <string name="widget_week">صلاتي • تقويم الأسبوع</string>
+    <string name="widget_lock">صلاتي • شاشة القفل</string>
 </resources>
